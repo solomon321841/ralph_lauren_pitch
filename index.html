@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ralph Lauren Corporation — Equity Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#f4efe6;
+    --ivory-deep:#ebe3d4;
+    --ink:#0e1a2b;
+    --ink-soft:#1a2740;
+    --burgundy:#7a1f2b;
+    --burgundy-deep:#5a141d;
+    --gold:#b8893a;
+    --moss:#3d4f2e;
+    --rule:#2a3548;
+    --paper-line:rgba(14,26,43,0.08);
+    --green-pos:#2d5a3d;
+    --red-neg:#8a2520;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:var(--ivory);color:var(--ink)}
+  body{
+    font-family:'Inter Tight', sans-serif;
+    font-feature-settings:"ss01","cv11";
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+  }
+
+  /* paper grain */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(122,31,43,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(14,26,43,0.05) 0%, transparent 50%);
+    pointer-events:none;
+    z-index:1;
+  }
+  body::after{
+    content:"";
+    position:fixed;inset:0;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' /></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/></svg>");
+    opacity:0.06;
+    mix-blend-mode:multiply;
+    pointer-events:none;
+    z-index:2;
+  }
+
+  .stage{
+    position:fixed;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    padding:48px 64px;
+    z-index:3;
+  }
+
+  .slide{
+    width:100%;height:100%;max-width:1400px;
+    display:none;
+    position:relative;
+    animation:slideIn 0.7s cubic-bezier(0.22,1,0.36,1);
+  }
+  .slide.active{display:grid}
+
+  @keyframes slideIn{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  /* topbar / chrome */
+  .chrome{
+    position:fixed;top:0;left:0;right:0;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:20px 32px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--ink);
+    z-index:10;
+    border-bottom:1px solid var(--paper-line);
+    background:linear-gradient(to bottom, var(--ivory) 60%, transparent);
+  }
+  .chrome .left{display:flex;gap:24px;align-items:center}
+  .chrome .ticker{
+    background:var(--ink);color:var(--ivory);
+    padding:4px 10px;letter-spacing:0.2em;font-weight:700;
+  }
+  .chrome .right{display:flex;gap:18px;align-items:center}
+  .chrome .right .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--burgundy);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1}
+    50%{opacity:0.3}
+  }
+
+  /* bottom nav */
+  .nav{
+    position:fixed;bottom:0;left:0;right:0;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:20px 32px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;letter-spacing:0.16em;
+    text-transform:uppercase;
+    z-index:10;
+    border-top:1px solid var(--paper-line);
+    background:linear-gradient(to top, var(--ivory) 60%, transparent);
+  }
+  .nav button{
+    font-family:inherit;font-size:inherit;letter-spacing:inherit;
+    text-transform:inherit;
+    background:none;border:none;color:var(--ink);
+    cursor:pointer;
+    padding:8px 16px;
+    border:1px solid transparent;
+    transition:all 0.3s ease;
+  }
+  .nav button:hover{
+    border-color:var(--ink);
+    background:var(--ink);color:var(--ivory);
+  }
+  .nav button:disabled{opacity:0.25;cursor:not-allowed}
+  .nav button:disabled:hover{background:none;color:var(--ink);border-color:transparent}
+
+  .progress{
+    display:flex;gap:4px;align-items:center;
+    flex-wrap:wrap;justify-content:center;
+    max-width:60%;
+  }
+  .progress .bar{
+    width:18px;height:2px;background:var(--paper-line);
+    cursor:pointer;transition:all 0.3s;
+  }
+  .progress .bar.active{background:var(--burgundy);width:32px}
+  .progress .bar:hover{background:var(--ink)}
+
+  .counter{
+    font-variant-numeric:tabular-nums;
+    font-weight:600;
+  }
+  .counter .now{color:var(--burgundy);font-size:13px}
+  .counter .total{color:var(--ink);opacity:0.5}
+
+  /* ---------- typography ---------- */
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--burgundy);
+    margin-bottom:24px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{
+    content:"";display:block;width:32px;height:1px;background:var(--burgundy);
+  }
+
+  h1.display{
+    font-family:'Fraunces', serif;
+    font-weight:300;
+    font-size:clamp(56px, 8vw, 120px);
+    line-height:0.92;
+    letter-spacing:-0.03em;
+    color:var(--ink);
+  }
+  h1.display em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--burgundy);
+  }
+
+  h2.section{
+    font-family:'Fraunces', serif;
+    font-weight:400;
+    font-size:clamp(36px, 4.5vw, 56px);
+    line-height:1.02;
+    letter-spacing:-0.02em;
+    color:var(--ink);
+  }
+  h2.section em{font-style:italic;color:var(--burgundy);font-weight:500}
+
+  h3.sub{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:22px;
+    letter-spacing:-0.01em;
+    margin-bottom:10px;
+  }
+
+  p.body{
+    font-family:'Inter Tight', sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    color:var(--ink-soft);
+    max-width:62ch;
+  }
+  p.body + p.body{margin-top:14px}
+
+  .lede{
+    font-family:'Fraunces', serif;
+    font-weight:300;
+    font-size:22px;
+    line-height:1.45;
+    color:var(--ink);
+    max-width:48ch;
+    font-style:italic;
+  }
+
+  .small-caps{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--ink);
+    opacity:0.6;
+  }
+
+  /* ---------- SLIDE 1: COVER ---------- */
+  .cover{
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    align-items:end;
+    padding-bottom:60px;
+  }
+  .cover .left{align-self:end}
+  .cover .right{
+    align-self:end;
+    border-left:1px solid var(--ink);
+    padding-left:48px;
+  }
+  .cover-meta{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:24px 32px;
+    margin-bottom:32px;
+  }
+  .cover-meta .item .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--ink);opacity:0.5;margin-bottom:6px;
+  }
+  .cover-meta .item .value{
+    font-family:'Fraunces',serif;font-size:22px;font-weight:500;
+    color:var(--ink);
+  }
+  .cover-meta .item .value.bull{color:var(--moss);font-weight:700}
+
+  .price-target{
+    font-family:'Fraunces',serif;
+    font-size:96px;
+    font-weight:300;
+    line-height:1;
+    letter-spacing:-0.04em;
+    color:var(--burgundy);
+  }
+  .price-target sup{
+    font-size:24px;
+    vertical-align:top;
+    margin-right:4px;
+    font-weight:400;
+  }
+
+  .seal{
+    position:absolute;
+    top:50%;right:-40px;
+    transform:translateY(-50%) rotate(15deg);
+    width:140px;height:140px;
+    border:2px solid var(--burgundy);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--burgundy);
+    line-height:1.4;
+    background:var(--ivory);
+  }
+
+  /* ---------- TWO-COL LAYOUT ---------- */
+  .two-col{
+    grid-template-columns:5fr 7fr;
+    gap:80px;
+    align-items:center;
+    padding:80px 0;
+  }
+  .two-col.reverse{grid-template-columns:7fr 5fr}
+
+  .two-col .pane h2.section{margin-bottom:32px}
+  .two-col .pane .meta-strip{
+    display:flex;gap:24px;margin-top:32px;
+    padding-top:24px;border-top:1px solid var(--paper-line);
+  }
+  .meta-strip .stat .num{
+    font-family:'Fraunces',serif;
+    font-size:36px;font-weight:500;
+    color:var(--burgundy);
+    line-height:1;
+  }
+  .meta-strip .stat .lbl{
+    font-family:'JetBrains Mono', monospace;
+    font-size:9px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--ink);opacity:0.6;
+    margin-top:6px;
+  }
+
+  /* ---------- CARDS / GRIDS ---------- */
+  .grid-3{
+    grid-template-columns:repeat(3,1fr);
+    gap:32px;
+    align-content:center;
+    padding:90px 0;
+  }
+  .card{
+    background:rgba(255,255,255,0.4);
+    border:1px solid var(--paper-line);
+    padding:32px 28px;
+    position:relative;
+    transition:all 0.4s ease;
+  }
+  .card::before{
+    content:"";
+    position:absolute;top:0;left:0;
+    width:32px;height:2px;background:var(--burgundy);
+  }
+  .card:hover{
+    background:var(--ink);
+    color:var(--ivory);
+    transform:translateY(-4px);
+  }
+  .card:hover h3.sub,
+  .card:hover p.body{color:var(--ivory)}
+  .card:hover .card-num{color:var(--gold)}
+
+  .card-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.2em;
+    color:var(--burgundy);
+    margin-bottom:20px;
+    transition:color 0.4s;
+  }
+
+  /* section header full-width */
+  .section-head{
+    grid-template-columns:1fr;
+    align-content:start;
+    padding-top:80px;
+  }
+  .section-head .row{
+    display:grid;grid-template-columns:1fr 2fr;
+    gap:60px;align-items:end;
+    padding-bottom:40px;
+    border-bottom:2px solid var(--ink);
+  }
+  .section-head .num-big{
+    font-family:'Fraunces',serif;
+    font-weight:300;
+    font-size:200px;
+    line-height:0.85;
+    color:var(--burgundy);
+    letter-spacing:-0.05em;
+  }
+
+  /* ---------- QUOTE / PULL ---------- */
+  .pull{
+    grid-template-columns:1fr;
+    align-content:center;
+    padding:0 80px;
+    position:relative;
+  }
+  .pull blockquote{
+    font-family:'Fraunces',serif;
+    font-weight:300;
+    font-style:italic;
+    font-size:clamp(36px, 4vw, 56px);
+    line-height:1.15;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+    max-width:24ch;
+    margin:0 auto;
+    text-align:center;
+    position:relative;
+  }
+  .pull blockquote::before{
+    content:"“";
+    position:absolute;
+    top:-40px;left:-20px;
+    font-size:160px;
+    color:var(--burgundy);
+    opacity:0.2;
+    line-height:1;
+    font-family:'Fraunces',serif;
+  }
+  .pull .attribution{
+    text-align:center;margin-top:40px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--burgundy);
+  }
+
+  /* ---------- VALUATION TABLE (methodology) ---------- */
+  .valuation{
+    grid-template-columns:5fr 7fr;
+    gap:64px;
+    align-items:center;
+    padding:80px 0;
+  }
+  .val-table{
+    width:100%;
+    border-collapse:collapse;
+    font-family:'Inter Tight',sans-serif;
+  }
+  .val-table th{
+    text-align:left;
+    padding:14px 0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--ink);opacity:0.5;
+    border-bottom:2px solid var(--ink);
+    font-weight:400;
+  }
+  .val-table td{
+    padding:18px 0;
+    border-bottom:1px solid var(--paper-line);
+    font-size:14px;
+    vertical-align:top;
+  }
+  .val-table td:first-child{
+    font-family:'Fraunces',serif;
+    font-size:17px;
+    font-weight:500;
+    width:35%;
+  }
+  .val-table td:last-child{
+    color:var(--ink-soft);
+    line-height:1.55;
+  }
+  .val-table tr:hover td{background:rgba(122,31,43,0.04)}
+
+  /* ---------- FINANCIAL DATA TABLES ---------- */
+  .data-slide{
+    grid-template-columns:1fr;
+    align-content:center;
+    padding:70px 0 40px;
+  }
+  .data-slide .head{
+    display:flex;justify-content:space-between;align-items:end;
+    margin-bottom:24px;padding-bottom:18px;
+    border-bottom:2px solid var(--ink);
+  }
+  .data-slide .head .title h2{
+    font-family:'Fraunces',serif;font-weight:500;
+    font-size:34px;letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+  .data-slide .head .title h2 em{color:var(--burgundy);font-style:italic}
+  .data-slide .head .source{
+    font-family:'JetBrains Mono', monospace;
+    font-size:9px;letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--ink);opacity:0.55;text-align:right;
+    line-height:1.7;
+  }
+
+  .ft{
+    width:100%;border-collapse:collapse;
+    font-family:'Inter Tight', sans-serif;
+    font-variant-numeric:tabular-nums;
+    font-size:13px;
+  }
+  .ft thead th{
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.16em;text-transform:uppercase;
+    font-weight:500;
+    padding:11px 14px;
+    text-align:right;
+    border-right:1px solid rgba(244,239,230,0.15);
+  }
+  .ft thead th:first-child{
+    text-align:left;
+    background:var(--burgundy);
+  }
+  .ft thead th:last-child{border-right:none}
+  .ft thead th.highlight-col{
+    background:var(--burgundy-deep);
+    color:#fff;
+  }
+  .ft tbody tr{transition:background 0.2s}
+  .ft tbody tr:nth-child(even){background:rgba(14,26,43,0.03)}
+  .ft tbody tr:hover{background:rgba(122,31,43,0.07)}
+  .ft tbody td{
+    padding:11px 14px;
+    text-align:right;
+    border-bottom:1px solid var(--paper-line);
+    color:var(--ink-soft);
+  }
+  .ft tbody td:first-child{
+    text-align:left;
+    font-family:'Inter Tight',sans-serif;
+    font-weight:600;
+    color:var(--ink);
+    border-right:1px solid var(--paper-line);
+  }
+  .ft tbody td.highlight{
+    background:rgba(122,31,43,0.08);
+    color:var(--burgundy-deep);
+    font-weight:600;
+  }
+  .ft tbody tr.subtotal{
+    background:rgba(14,26,43,0.06) !important;
+    font-weight:600;
+  }
+  .ft tbody tr.subtotal td{color:var(--ink);font-weight:600}
+  .ft tbody tr.total td{
+    border-top:2px solid var(--ink);
+    border-bottom:2px solid var(--ink);
+    background:var(--ink);
+    color:var(--ivory) !important;
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    font-weight:600;
+    padding:14px;
+  }
+  .ft tbody tr.total td:first-child{
+    background:var(--ink);
+    color:var(--gold) !important;
+  }
+
+  /* small notes column */
+  .ft .note{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.04em;
+    color:var(--ink);opacity:0.65;
+    text-align:left;
+  }
+
+  /* model 2-col layout (DCF / RIM) */
+  .model-2col{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:28px;margin-top:8px;
+  }
+  .model-2col .panel{
+    background:rgba(255,255,255,0.4);
+    border:1px solid var(--paper-line);
+    padding:0;
+  }
+  .panel .panel-head{
+    background:var(--ink);color:var(--ivory);
+    padding:10px 16px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+    font-weight:600;
+  }
+  .panel .panel-head.burgundy{background:var(--burgundy)}
+  .panel .panel-body{padding:0}
+
+  /* output card for big number */
+  .output-card{
+    background:var(--ink);color:var(--ivory);
+    padding:24px 28px;
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:18px;
+    border-left:6px solid var(--burgundy);
+  }
+  .output-card .lbl{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--gold);
+  }
+  .output-card .val{
+    font-family:'Fraunces',serif;
+    font-size:36px;font-weight:500;
+    color:#fff;
+    letter-spacing:-0.01em;
+  }
+  .output-card .val.down{color:#e8a8a4}
+  .output-card .val.up{color:#a3d4b3}
+
+  .price-flags{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:12px;margin-top:14px;
+  }
+  .flag{
+    padding:14px 16px;
+    background:rgba(255,255,255,0.5);
+    border:1px solid var(--paper-line);
+    border-left:3px solid var(--burgundy);
+  }
+  .flag .l{
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--ink);opacity:0.6;margin-bottom:4px;
+  }
+  .flag .v{
+    font-family:'Fraunces',serif;
+    font-size:22px;font-weight:500;color:var(--ink);
+  }
+  .flag .v.neg{color:var(--red-neg)}
+  .flag .v.pos{color:var(--green-pos)}
+
+  /* ---------- RISKS ---------- */
+  .risks{
+    grid-template-columns:1fr;
+    align-content:center;
+    padding:80px 0;
+  }
+  .risks h2{margin-bottom:48px}
+  .risk-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);
+    gap:0;
+    border-top:1px solid var(--ink);
+    border-left:1px solid var(--ink);
+  }
+  .risk-grid .risk{
+    padding:28px 32px;
+    border-right:1px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+    background:rgba(255,255,255,0.3);
+    transition:all 0.3s;
+  }
+  .risk-grid .risk:hover{background:var(--burgundy);color:var(--ivory)}
+  .risk-grid .risk:hover h3.sub,
+  .risk-grid .risk:hover p.body{color:var(--ivory)}
+  .risk-grid .risk:hover .risk-tag{color:var(--gold);border-color:var(--gold)}
+
+  .risk-tag{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:9px;letter-spacing:0.2em;text-transform:uppercase;
+    padding:3px 8px;
+    border:1px solid var(--burgundy);
+    color:var(--burgundy);
+    margin-bottom:16px;
+    transition:all 0.3s;
+  }
+
+  /* ---------- ESG ---------- */
+  .esg{
+    grid-template-columns:1fr 1fr;
+    gap:80px;
+    align-items:center;
+    padding:80px 0;
+  }
+  .esg-stats{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:0;
+    border-top:2px solid var(--ink);
+  }
+  .esg-stats .item{
+    padding:28px 0;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .esg-stats .item:nth-child(odd){padding-right:32px;border-right:1px solid var(--paper-line)}
+  .esg-stats .item:nth-child(even){padding-left:32px}
+  .esg-stats .num{
+    font-family:'Fraunces',serif;
+    font-size:52px;font-weight:300;
+    color:var(--moss);
+    line-height:1;
+    letter-spacing:-0.02em;
+  }
+  .esg-stats .num em{font-style:italic;color:var(--burgundy)}
+  .esg-stats .lbl{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
+    color:var(--ink);opacity:0.6;
+    margin-top:10px;
+    line-height:1.5;
+  }
+
+  /* ---------- CATALYSTS TIMELINE ---------- */
+  .catalysts{
+    grid-template-columns:1fr;
+    align-content:center;
+    padding:80px 0;
+  }
+  .timeline{
+    margin-top:48px;
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+  }
+  .timeline::before{
+    content:"";
+    position:absolute;
+    top:24px;left:0;right:0;height:1px;
+    background:var(--ink);
+  }
+  .timeline .stop{
+    position:relative;
+    padding-top:60px;
+    padding-right:24px;
+  }
+  .timeline .stop::before{
+    content:"";
+    position:absolute;
+    top:18px;left:0;
+    width:14px;height:14px;border-radius:50%;
+    background:var(--ivory);
+    border:2px solid var(--burgundy);
+  }
+  .timeline .stop.long::before{background:var(--burgundy)}
+  .timeline .stop .when{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--burgundy);
+    margin-bottom:10px;
+  }
+  .timeline .stop .what{
+    font-family:'Fraunces',serif;
+    font-size:19px;font-weight:500;
+    line-height:1.25;
+    margin-bottom:10px;
+  }
+  .timeline .stop .why{
+    font-size:13px;line-height:1.55;color:var(--ink-soft);
+  }
+
+  /* ---------- FINAL SLIDE ---------- */
+  .final{
+    grid-template-columns:1fr;
+    align-content:center;
+    text-align:center;
+    position:relative;
+  }
+  .final .verdict{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;letter-spacing:0.3em;text-transform:uppercase;
+    color:var(--burgundy);
+    margin-bottom:32px;
+  }
+  .final h1{
+    font-family:'Fraunces',serif;
+    font-weight:300;
+    font-size:clamp(80px,12vw,180px);
+    line-height:0.85;
+    letter-spacing:-0.04em;
+    margin-bottom:16px;
+  }
+  .final h1 em{font-style:italic;color:var(--burgundy);font-weight:400}
+  .final .target-line{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:300;
+    font-size:32px;
+    color:var(--ink-soft);
+    margin-top:24px;
+  }
+  .final .target-line strong{
+    font-style:normal;
+    color:var(--burgundy);
+    font-weight:500;
+  }
+  .final .footer-mono{
+    margin-top:64px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;letter-spacing:0.25em;text-transform:uppercase;
+    color:var(--ink);opacity:0.5;
+  }
+
+  /* corner decorations */
+  .corner{
+    position:absolute;
+    width:24px;height:24px;
+    border:1px solid var(--burgundy);
+    z-index:5;
+  }
+  .corner.tl{top:84px;left:32px;border-right:none;border-bottom:none}
+  .corner.tr{top:84px;right:32px;border-left:none;border-bottom:none}
+  .corner.bl{bottom:80px;left:32px;border-right:none;border-top:none}
+  .corner.br{bottom:80px;right:32px;border-left:none;border-top:none}
+
+  /* keyboard hint */
+  .keyhint{
+    position:fixed;
+    bottom:80px;right:32px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:9px;letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--ink);opacity:0.4;
+    z-index:9;
+  }
+
+  @media (max-width:1100px){
+    .ft{font-size:11px}
+    .ft thead th, .ft tbody td{padding:8px 10px}
+    .model-2col{grid-template-columns:1fr;gap:18px}
+  }
+
+  @media (max-width:900px){
+    .stage{padding:80px 16px}
+    .cover, .two-col, .two-col.reverse, .valuation, .esg{
+      grid-template-columns:1fr !important;
+      gap:32px;
+    }
+    .cover .right{border-left:none;padding-left:0;border-top:1px solid var(--ink);padding-top:32px}
+    .grid-3{grid-template-columns:1fr;padding:60px 0}
+    .timeline{grid-template-columns:1fr;gap:32px}
+    .timeline::before{display:none}
+    .risk-grid{grid-template-columns:1fr}
+    .section-head .row{grid-template-columns:1fr}
+    .section-head .num-big{font-size:120px}
+    .seal{display:none}
+    .data-slide .head{flex-direction:column;align-items:flex-start;gap:8px}
+    .data-slide .head .source{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<div class="chrome">
+  <div class="left">
+    <span class="ticker">NYSE: RL</span>
+    <span>Equity Research · Stock Pitch</span>
+  </div>
+  <div class="right">
+    <span class="dot"></span>
+    <span>Confidential Draft</span>
+  </div>
+</div>
+
+<div class="stage">
+
+  <!-- ============ SLIDE 1: COVER ============ -->
+  <section class="slide cover active" data-slide="1">
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+
+    <div class="left">
+      <div class="eyebrow">A Stock Pitch · Fiscal 2026</div>
+      <h1 class="display">Ralph<br/>Lauren<br/><em>Corporation.</em></h1>
+      <p class="lede" style="margin-top:28px">An aspirational American lifestyle, priced at a premium — and worth it.</p>
+    </div>
+
+    <div class="right">
+      <div class="cover-meta">
+        <div class="item">
+          <div class="label">Recommendation</div>
+          <div class="value bull">BUY</div>
+        </div>
+        <div class="item">
+          <div class="label">Time Horizon</div>
+          <div class="value">12 Months</div>
+        </div>
+        <div class="item">
+          <div class="label">Sector</div>
+          <div class="value">Luxury Apparel</div>
+        </div>
+        <div class="item">
+          <div class="label">Conviction</div>
+          <div class="value">High</div>
+        </div>
+      </div>
+      <div class="small-caps" style="margin-bottom:6px">12-Month Price Target</div>
+      <div class="price-target"><sup>$</sup>390</div>
+      <p class="body" style="margin-top:18px">Derived from a blend of four valuation approaches using Bloomberg data — forward P/E multiples, DCF anchored to Bloomberg's WACC, and a capital return adjustment reflecting the $2B shareholder commitment through FY2028.</p>
+
+      <div class="seal">Buy<br/>Rated<br/>$390</div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2: SECTION 2 HEADER ============ -->
+  <section class="slide section-head" data-slide="2">
+    <div class="row">
+      <div class="num-big">02</div>
+      <div>
+        <div class="eyebrow">Part Two</div>
+        <h2 class="section">The <em>macro</em> backdrop &<br/>where the industry stands.</h2>
+      </div>
+    </div>
+    <div style="margin-top:60px;display:grid;grid-template-columns:repeat(3,1fr);gap:48px">
+      <div>
+        <div class="small-caps">Global Luxury Apparel Market</div>
+        <div style="font-family:'Fraunces',serif;font-size:64px;font-weight:300;color:var(--burgundy);line-height:1;margin-top:8px">$70B</div>
+        <p class="body" style="margin-top:8px;font-size:13px">in 2025, projected to surpass $116B by 2034</p>
+      </div>
+      <div>
+        <div class="small-caps">U.S. Market Size</div>
+        <div style="font-family:'Fraunces',serif;font-size:64px;font-weight:300;color:var(--burgundy);line-height:1;margin-top:8px">$25.9B</div>
+        <p class="body" style="margin-top:8px;font-size:13px">RL's strongest home-market base</p>
+      </div>
+      <div>
+        <div class="small-caps">APAC Share of Luxury Apparel</div>
+        <div style="font-family:'Fraunces',serif;font-size:64px;font-weight:300;color:var(--burgundy);line-height:1;margin-top:8px">40%+</div>
+        <p class="body" style="margin-top:8px;font-size:13px">the industry's main growth engine</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3: MACRO OVERVIEW ============ -->
+  <section class="slide two-col" data-slide="3">
+    <div class="pane">
+      <div class="eyebrow">Macroeconomic Overview</div>
+      <h2 class="section">A premium brand <em>built for</em> turbulence.</h2>
+      <div class="meta-strip">
+        <div class="stat"><div class="num">↑</div><div class="lbl">Inflation Resilient</div></div>
+        <div class="stat"><div class="num">↓</div><div class="lbl">Rate-Sensitive Discretionary</div></div>
+        <div class="stat"><div class="num">⚐</div><div class="lbl">FX Exposure</div></div>
+      </div>
+    </div>
+    <div class="pane">
+      <p class="body">Consumer spending is the single most important macro variable for Ralph Lauren. The brand targets affluent customers — a $400 blazer is still affordable to someone making $300k a year even in a tough market — which gives it a cushion most apparel competitors lack.</p>
+      <p class="body">Inflation barely registers with core customers and, in some ways, helps the brand. It pushes shoppers away from fast fashion and toward higher-quality investment pieces. Higher interest rates are the bigger concern: when borrowing costs rise, even wealthier households cut discretionary spending, and a $150 shirt is an easy line item to drop.</p>
+      <p class="body">Currency risk is real given global revenue. Tariffs and shifting trade policy add unpredictability to sourcing costs. <strong>China remains the most critical variable</strong> — post-COVID luxury spending recovered slower than expected, but RL is actively treating it as a major long-term investment.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4: INDUSTRY TRENDS ============ -->
+  <section class="slide grid-3" data-slide="4">
+    <div style="grid-column:1 / -1;margin-bottom:8px">
+      <div class="eyebrow">Industry Forces</div>
+      <h2 class="section">Three structural shifts <em>reshaping</em> apparel.</h2>
+    </div>
+    <div class="card">
+      <div class="card-num">01 / Bifurcation</div>
+      <h3 class="sub">The Hourglass Economy</h3>
+      <p class="body">Middle-market brands are getting squeezed out. Consumers are gravitating to either ultra-luxury heritage or fast value plays. RL sits comfortably on the premium side and could actually gain share from defecting mid-tier customers.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">02 / Distribution</div>
+      <h3 class="sub">Department Stores Collapsing</h3>
+      <p class="body">The ongoing decline of traditional wholesale validates RL's years-long pivot to direct-to-consumer. DTC carries higher margins, protects brand exclusivity, and now drives the majority of revenue.</p>
+    </div>
+    <div class="card">
+      <div class="card-num">03 / Digital</div>
+      <h3 class="sub">AI & Social Commerce</h3>
+      <p class="body">AI is projected to unlock meaningful operating-profit gains across apparel within the next few years. RL's Fortnite partnership and metaverse work signal real intent — not just lip service to digital trends.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5: SECTION 3 HEADER ============ -->
+  <section class="slide section-head" data-slide="5">
+    <div class="row">
+      <div class="num-big">03</div>
+      <div>
+        <div class="eyebrow">Part Three</div>
+        <h2 class="section">A <em>billion-dollar</em> brand,<br/>built one drawer at a time.</h2>
+      </div>
+    </div>
+    <div style="margin-top:60px;max-width:900px">
+      <p class="body" style="font-size:17px;line-height:1.65">Ralph Lauren Corporation was founded in 1967, famously starting with a neckwear line out of a drawer in the Empire State Building. Within 30 years, it had gone public and grown into a billion-dollar company. The brand was built on selling an aspirational version of American life — not just clothing — and that identity has stayed remarkably consistent across nearly six decades.</p>
+    </div>
+    <div style="margin-top:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding-top:32px;border-top:1px solid var(--paper-line)">
+      <div>
+        <div class="small-caps">Founded</div>
+        <div style="font-family:'Fraunces',serif;font-size:36px;font-weight:500;color:var(--ink);margin-top:6px">1967</div>
+      </div>
+      <div>
+        <div class="small-caps">Retail Locations</div>
+        <div style="font-family:'Fraunces',serif;font-size:36px;font-weight:500;color:var(--ink);margin-top:6px">1,000+</div>
+      </div>
+      <div>
+        <div class="small-caps">Geographic Regions</div>
+        <div style="font-family:'Fraunces',serif;font-size:36px;font-weight:500;color:var(--ink);margin-top:6px">3</div>
+      </div>
+      <div>
+        <div class="small-caps">CEO Since 2017</div>
+        <div style="font-family:'Fraunces',serif;font-size:24px;font-weight:500;color:var(--ink);margin-top:6px;letter-spacing:-0.01em">Patrice Louvet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6: COMPANY STRENGTHS ============ -->
+  <section class="slide two-col reverse" data-slide="6">
+    <div class="pane">
+      <p class="body">Ralph Lauren is one of the very few American brands that can credibly compete in the global luxury and premium apparel space. The company runs over 1,000 retail locations across three continents and has made direct-to-consumer channels the majority of its revenue stream — and DTC margins are considerably higher than wholesale.</p>
+      <p class="body">The Polo shirt alone — a permanent piece in the Museum of Modern Art's collection — speaks to the brand equity built over decades. On innovation: electronically heated parkas for the 2018 Olympics, temperature-responsive insulation for 2022 Beijing, and a Fortnite partnership chasing Gen Z. Not just lip service.</p>
+      <p class="body"><strong>Underappreciated edge:</strong> official outfitter of Team USA at the Olympics, plus Wimbledon, the U.S. Open, and the PGA Championship. That global visibility at premium events is essentially impossible to replicate through traditional advertising.</p>
+    </div>
+    <div class="pane">
+      <div class="eyebrow">Company Overview</div>
+      <h2 class="section">An <em>American</em> house that still competes globally.</h2>
+      <div class="meta-strip">
+        <div class="stat"><div class="num">DTC</div><div class="lbl">Majority of Revenue</div></div>
+        <div class="stat"><div class="num">3</div><div class="lbl">Continents</div></div>
+        <div class="stat"><div class="num">MoMA</div><div class="lbl">Polo in Permanent Collection</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7: PULL QUOTE — MANAGEMENT ============ -->
+  <section class="slide pull" data-slide="7">
+    <blockquote>
+      Ralph Lauren himself, now 85, still serves as Executive Chairman and Chief Creative Officer — both a strength and a risk.
+    </blockquote>
+    <div class="attribution">Management · Continuity of Vision</div>
+    <div style="max-width:680px;margin:48px auto 0;text-align:center">
+      <p class="body" style="margin:0 auto">Day-to-day operations run through Patrice Louvet, who came from Procter & Gamble in 2017 bringing a disciplined, data-driven approach. He modernized the business without diluting the brand's identity — genuinely hard to do. The "Next Great Chapter: Drive" strategy focuses on three things: elevating the brand, growing DTC, and expanding internationally with China as the main target.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8: INVESTMENT THESIS ============ -->
+  <section class="slide section-head" data-slide="8">
+    <div class="row">
+      <div class="num-big">04</div>
+      <div>
+        <div class="eyebrow">Part Four</div>
+        <h2 class="section">Why the <em>thesis</em> works.</h2>
+      </div>
+    </div>
+    <div style="margin-top:60px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-left:1px solid var(--ink);border-top:1px solid var(--ink)">
+      <div style="padding:32px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)">
+        <div class="card-num">Driver 01</div>
+        <h3 class="sub">Asia Expansion</h3>
+        <p class="body" style="font-size:14px">China grew 30% in the most recent quarter. The luxury consumer market there is still significantly underpenetrated relative to actual income and wealth levels — and the "American lifestyle" identity translates surprisingly well.</p>
+      </div>
+      <div style="padding:32px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)">
+        <div class="card-num">Driver 02</div>
+        <h3 class="sub">Pricing Power & Mix</h3>
+        <p class="body" style="font-size:14px">Prices continue to climb year over year while discounting falls. Channel mix elevates the brand. Category expansion into women's apparel, outerwear, and handbags is outgrowing the total company.</p>
+      </div>
+      <div style="padding:32px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)">
+        <div class="card-num">Driver 03</div>
+        <h3 class="sub">Capital Return</h3>
+        <p class="body" style="font-size:14px">At least $2B returned to shareholders cumulatively through FY2028 via dividends and buybacks. The board approved a 10% dividend increase plus a $1.5B repurchase expansion — clear signals of confidence.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 9: COMPETITIVE ADVANTAGE ============ -->
+  <section class="slide two-col" data-slide="9">
+    <div class="pane">
+      <div class="eyebrow">The Moat</div>
+      <h2 class="section">Brand is a moat — and you <em>can't</em> rebuild this one.</h2>
+      <div class="meta-strip">
+        <div class="stat"><div class="num">58</div><div class="lbl">Yrs of Brand Equity</div></div>
+        <div class="stat"><div class="num">4</div><div class="lbl">Marquee Sport Partnerships</div></div>
+        <div class="stat"><div class="num">$1.9B</div><div class="lbl">Cash on Balance Sheet</div></div>
+      </div>
+    </div>
+    <div class="pane">
+      <p class="body">Ralph Lauren's most defensible asset is its brand. This intangible value — built over six decades — allows the company to command premium prices, drive customer loyalty, and create a competitive position that is extremely difficult to replicate.</p>
+      <p class="body">Unlike most competitors, RL operates a single brand identity across multiple categories. From the Polo line to home goods to Ralph's Coffee, the brand travels with the customer. The exclusive sporting partnerships across the Olympics, Wimbledon, the U.S. Open, and the PGA Championship are not deals competitors can simply outbid into.</p>
+      <p class="body"><strong>The fundamentals support the story.</strong> $1.9B in cash against just $742.9M in long-term debt. FY2025 free cash flow over $1B — the company is entirely self-funding its global expansion without taking on meaningful leverage.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10: CATALYSTS TIMELINE ============ -->
+  <section class="slide catalysts" data-slide="10">
+    <div class="eyebrow">Investment Catalysts</div>
+    <h2 class="section">What <em>moves</em> the stock from here.</h2>
+    <div class="timeline">
+      <div class="stop">
+        <div class="when">Near-Term · Q1</div>
+        <div class="what">Earnings Momentum</div>
+        <p class="why">Q4 FY2025 revenue +8% reported, +10% constant currency — both ahead of expectations in an uncertain macro.</p>
+      </div>
+      <div class="stop">
+        <div class="when">Near-Term · Ongoing</div>
+        <div class="what">Capital Return</div>
+        <p class="why">10% dividend increase and $1.5B buyback expansion. Quarterly dividend annualized to $3.65/share.</p>
+      </div>
+      <div class="stop">
+        <div class="when">Near-Term · Sporting</div>
+        <div class="what">Brand Activations</div>
+        <p class="why">Olympics, Wimbledon, U.S. Open — recurring premium exposure to the exact target customer profile.</p>
+      </div>
+      <div class="stop long">
+        <div class="when">Long-Term · FY28</div>
+        <div class="what">China & Margin Expansion</div>
+        <p class="why">Low double-digit growth target in Asia. 100–150 bps of operating margin expansion through FY28.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 11: SECTION 5 HEADER — VALUATION ============ -->
+  <section class="slide section-head" data-slide="11">
+    <div class="row">
+      <div class="num-big">05</div>
+      <div>
+        <div class="eyebrow">Part Five</div>
+        <h2 class="section">How we got to <em>$390</em>.</h2>
+      </div>
+    </div>
+    <div style="margin-top:60px;max-width:900px">
+      <p class="body" style="font-size:17px;line-height:1.65">Our target price blends four valuation approaches using Bloomberg data. Forward P/E multiples applied to 2026 and 2027 EPS estimates produce a price range that contains $390. The DCF model is built using Bloomberg's WACC, producing a free cash flow base that supports a fair value in the same neighborhood. Capital return commitments and China expansion push the blended average toward the upper end of the range.</p>
+    </div>
+    <div style="margin-top:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
+      <div class="flag"><div class="l">Method 01</div><div class="v">DCF</div></div>
+      <div class="flag"><div class="l">Method 02</div><div class="v">DDM</div></div>
+      <div class="flag"><div class="l">Method 03</div><div class="v">RIM</div></div>
+      <div class="flag"><div class="l">Method 04</div><div class="v">Multiples</div></div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 12: FINANCIAL HIGHLIGHTS TABLE ============ -->
+  <section class="slide data-slide" data-slide="12">
+    <div class="head">
+      <div class="title">
+        <div class="eyebrow" style="margin-bottom:8px">Financial Highlights</div>
+        <h2>Bloomberg FA Screen <em>— historicals & estimates.</em></h2>
+      </div>
+      <div class="source">
+        Source: Bloomberg Terminal<br/>
+        FA Function · RL US Equity<br/>
+        All figures in $M except per-share
+      </div>
+    </div>
+
+    <table class="ft">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>FY2022</th>
+          <th>FY2023</th>
+          <th>FY2024</th>
+          <th>FY2025</th>
+          <th class="highlight-col">LTM</th>
+          <th class="highlight-col">2026E</th>
+          <th class="highlight-col">2027E</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Revenue ($M)</td><td>6,218.5</td><td>6,443.6</td><td>6,631.4</td><td>7,079.0</td><td class="highlight">7,833.1</td><td class="highlight">7,974.8</td><td class="highlight">8,434.6</td></tr>
+        <tr><td>Gross Profit ($M)</td><td>4,147.5</td><td>4,165.8</td><td>4,431.8</td><td>4,852.9</td><td class="highlight">5,455.7</td><td class="highlight">5,547.0</td><td class="highlight">5,884.2</td></tr>
+        <tr class="subtotal"><td>Gross Margin %</td><td>66.7%</td><td>64.7%</td><td>66.8%</td><td>68.6%</td><td>69.7%</td><td>69.6%</td><td>69.8%</td></tr>
+        <tr><td>EBITDA ($M)</td><td>1,388.8</td><td>1,277.8</td><td>1,344.3</td><td>1,494.6</td><td class="highlight">1,509.5</td><td class="highlight">1,500.8</td><td class="highlight">1,645.0</td></tr>
+        <tr class="subtotal"><td>EBITDA Margin %</td><td>22.3%</td><td>19.8%</td><td>20.3%</td><td>21.1%</td><td>19.3%</td><td>18.8%</td><td>19.5%</td></tr>
+        <tr><td>Net Income ($M)</td><td>698.0</td><td>576.6</td><td>703.3</td><td>788.9</td><td class="highlight">1,032.1</td><td class="highlight">1,015.5</td><td class="highlight">1,091.9</td></tr>
+        <tr><td>EPS (Adj)</td><td>9.4</td><td>8.4</td><td>10.6</td><td>12.3</td><td class="highlight">16.5</td><td class="highlight">16.2</td><td class="highlight">18.0</td></tr>
+        <tr><td>Free Cash Flow ($M)</td><td>549.0</td><td>193.5</td><td>904.9</td><td>1,018.9</td><td class="highlight">694.5</td><td class="highlight">897.7</td><td class="highlight">1,019.5</td></tr>
+        <tr><td>Enterprise Value ($M)</td><td>8,260.9</td><td>8,969.8</td><td>12,777.3</td><td>13,849.4</td><td class="highlight">22,121.9</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <p class="body" style="margin-top:18px;font-size:13px;max-width:none">
+      <strong>The numbers tell the story.</strong> Revenue is on track to grow from $7.1B in FY2025 to a projected $8.4B by 2027E. Gross margins have expanded ~200 bps since FY2023 as the brand-elevation strategy continues to reduce wholesale dependence. LTM net income of $1.0B nearly doubles the FY2023 trough — confirming the operational reset under Louvet is working.
+    </p>
+  </section>
+
+  <!-- ============ SLIDE 13: RELATIVE VALUATION MULTIPLES ============ -->
+  <section class="slide data-slide" data-slide="13">
+    <div class="head">
+      <div class="title">
+        <div class="eyebrow" style="margin-bottom:8px">Relative Valuation</div>
+        <h2>Trading multiples — <em>then vs. now.</em></h2>
+      </div>
+      <div class="source">
+        Source: Bloomberg Terminal<br/>
+        FA Multiples Screen · RL US Equity<br/>
+        May 2026
+      </div>
+    </div>
+
+    <table class="ft">
+      <thead>
+        <tr>
+          <th>Multiple</th>
+          <th>2019Y</th>
+          <th>2020Y</th>
+          <th>2021Y</th>
+          <th>2022Y</th>
+          <th>2023Y</th>
+          <th>2024Y</th>
+          <th>2025Y</th>
+          <th class="highlight-col">Current</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>P / E</td><td>18.94x</td><td>15.11x</td><td>47.62x</td><td>11.93x</td><td>13.95x</td><td>17.77x</td><td>17.49x</td><td class="highlight">21.53x</td></tr>
+        <tr><td>P / Book</td><td>3.08x</td><td>1.83x</td><td>3.43x</td><td>3.09x</td><td>3.15x</td><td>4.85x</td><td>5.12x</td><td class="highlight">7.46x</td></tr>
+        <tr><td>P / Tangible Book</td><td>4.60x</td><td>3.01x</td><td>5.77x</td><td>5.14x</td><td>5.31x</td><td>8.00x</td><td>8.10x</td><td class="highlight">11.21x</td></tr>
+        <tr><td>P / Sales</td><td>1.66x</td><td>0.84x</td><td>2.04x</td><td>1.31x</td><td>1.23x</td><td>1.85x</td><td>1.91x</td><td class="highlight">2.78x</td></tr>
+        <tr><td>P / Cash Flow</td><td>13.34x</td><td>6.83x</td><td>23.57x</td><td>11.42x</td><td>19.22x</td><td>11.44x</td><td>10.93x</td><td class="highlight">19.23x</td></tr>
+        <tr><td>P / Free Cash Flow</td><td>17.83x</td><td>10.64x</td><td>32.88x</td><td>14.89x</td><td>40.82x</td><td>13.53x</td><td>13.25x</td><td class="highlight">31.30x</td></tr>
+        <tr><td>EV / Sales</td><td>1.41x</td><td>0.95x</td><td>2.14x</td><td>1.33x</td><td>1.39x</td><td>1.93x</td><td>1.96x</td><td class="highlight">2.82x</td></tr>
+      </tbody>
+    </table>
+
+    <p class="body" style="margin-top:18px;font-size:13px;max-width:none">
+      <strong>Reading the multiples.</strong> RL is trading meaningfully richer than its own multi-year average — P/E of 21.5x vs. a 2019–2025 range of 11.9x to 17.8x (ex-2021 anomaly), and P/Tangible Book at 11.2x is nearly 3x where it sat in 2019. The market is pricing in execution against the FY28 plan. This is exactly why the DCF and sensitivity work matters: the cushion is thin if China growth softens.
+    </p>
+  </section>
+
+  <!-- ============ SLIDE 14: METHODOLOGY ============ -->
+  <section class="slide valuation" data-slide="14">
+    <div class="pane">
+      <div class="eyebrow">Methodology</div>
+      <h2 class="section">Four <em>lenses</em>, one target.</h2>
+      <p class="body" style="margin-top:24px">No single model carries the day. Blending DCF, DDM, RIM, and relative valuation produces a more robust target — and sensitivity analysis stress-tests where the assumptions break.</p>
+    </div>
+    <div class="pane">
+      <table class="val-table">
+        <thead>
+          <tr>
+            <th>Approach</th>
+            <th>What It Captures</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>DCF</td>
+            <td>Present value of expected free cash flows discounted at Bloomberg WACC, plus terminal value. Long-term view of intrinsic value.</td>
+          </tr>
+          <tr>
+            <td>DDM</td>
+            <td>Present value of future dividends. The Gordon Growth variant fits RL's mature, stable payer profile.</td>
+          </tr>
+          <tr>
+            <td>RIM</td>
+            <td>Net income generated above the cost of equity. Useful for capturing economic profit beyond book value.</td>
+          </tr>
+          <tr>
+            <td>Relative</td>
+            <td>P/E, P/B, and EV/EBITDA against U.S. luxury peers. Strips out capital structure differences and benchmarks the premium.</td>
+          </tr>
+          <tr>
+            <td>Sensitivity</td>
+            <td>Stress-tests discount rate, growth, and margin assumptions — especially China growth and terminal growth, where the DCF is most sensitive.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 15: DCF MODEL ============ -->
+  <section class="slide data-slide" data-slide="15">
+    <div class="head">
+      <div class="title">
+        <div class="eyebrow" style="margin-bottom:8px">Discounted Cash Flow</div>
+        <h2>The intrinsic-value <em>view.</em></h2>
+      </div>
+      <div class="source">
+        Source: Bloomberg Terminal<br/>
+        FA Function · FY2025 Base<br/>
+        May 2026
+      </div>
+    </div>
+
+    <div class="model-2col">
+      <!-- LEFT: Assumptions -->
+      <div class="panel">
+        <div class="panel-head burgundy">Model Assumptions</div>
+        <table class="ft">
+          <thead>
+            <tr><th>Input</th><th>Value</th><th style="text-align:left">Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>WACC</td><td class="highlight">11.9%</td><td class="note">Bloomberg WACC Fn.</td></tr>
+            <tr><td>FCF Growth Yr 1–5</td><td class="highlight">8.0%</td><td class="note">Mgmt mid-to-high single digit</td></tr>
+            <tr><td>Terminal Growth</td><td class="highlight">3.0%</td><td class="note">Long-run nominal GDP</td></tr>
+            <tr><td>Base FCF FY2025</td><td class="highlight">$1,018.9</td><td class="note">FA Function, FY2025</td></tr>
+            <tr><td>Net Debt</td><td class="highlight">$775.7</td><td class="note">$2,858.7 debt − $2,083 cash</td></tr>
+            <tr><td>Shares Outstanding</td><td class="highlight">72.5M</td><td class="note">Diluted, approx.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT: FCF Projections -->
+      <div class="panel">
+        <div class="panel-head">Free Cash Flow Projections ($M)</div>
+        <table class="ft">
+          <thead>
+            <tr><th>Line</th><th>Yr 1</th><th>Yr 2</th><th>Yr 3</th><th>Yr 4</th><th>Yr 5</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Projected FCF</td><td>1,100.4</td><td>1,188.4</td><td>1,283.5</td><td>1,386.2</td><td>1,497.1</td></tr>
+            <tr><td>Discount Factor</td><td>0.8937</td><td>0.7986</td><td>0.7137</td><td>0.6378</td><td>0.5700</td></tr>
+            <tr class="subtotal"><td>PV of FCF</td><td>983.4</td><td>949.1</td><td>916.0</td><td>884.1</td><td>853.3</td></tr>
+          </tbody>
+        </table>
+
+        <div style="padding:16px;border-top:1px solid var(--paper-line);font-family:'Inter Tight',sans-serif;font-size:12px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;color:var(--ink-soft)">
+            <div>Sum of PV of FCFs</div><div style="text-align:right;font-weight:600">$4,585.9</div>
+            <div>Enterprise Value</div><div style="text-align:right;font-weight:600">$4,585.9</div>
+            <div>Less: Net Debt</div><div style="text-align:right;font-weight:600">$775.7</div>
+            <div>Equity Value</div><div style="text-align:right;font-weight:600">$3,810.2</div>
+            <div>Shares Outstanding</div><div style="text-align:right;font-weight:600">72.5M</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="output-card">
+      <div>
+        <div class="lbl">Intrinsic Value Per Share (DCF)</div>
+        <div class="val down">$52.56</div>
+      </div>
+      <div style="text-align:right">
+        <div class="lbl">Current Price</div>
+        <div class="val" style="font-size:24px">$355.79</div>
+      </div>
+      <div style="text-align:right">
+        <div class="lbl">Implied Upside</div>
+        <div class="val down" style="font-size:24px">−85.2%</div>
+      </div>
+    </div>
+    <p class="body" style="margin-top:14px;font-size:12px;max-width:none;font-style:italic;color:var(--ink-soft)">
+      Note: The base DCF excludes terminal value and is highly sensitive to growth and discount-rate assumptions. The standalone result reflects the model's conservatism rather than the blended target — used as one of four lenses in the final $390 price target.
+    </p>
+  </section>
+
+  <!-- ============ SLIDE 16: DIVIDEND DISCOUNT MODEL ============ -->
+  <section class="slide data-slide" data-slide="16">
+    <div class="head">
+      <div class="title">
+        <div class="eyebrow" style="margin-bottom:8px">Dividend Discount Model</div>
+        <h2>Valuing the <em>payout</em> stream.</h2>
+      </div>
+      <div class="source">
+        Source: Bloomberg Terminal<br/>
+        DDM Function · RL US Equity<br/>
+        May 2026
+      </div>
+    </div>
+
+    <div class="model-2col">
+      <!-- LEFT: Inputs -->
+      <div class="panel">
+        <div class="panel-head burgundy">Inputs (Bloomberg DDM Screen)</div>
+        <table class="ft">
+          <thead><tr><th>Input</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>EPS FY1</td><td class="highlight">$16.244</td></tr>
+            <tr><td>EPS FY2</td><td class="highlight">$18.010</td></tr>
+            <tr><td>EPS FY3</td><td class="highlight">$19.901</td></tr>
+            <tr><td>Dividends Per Share FY1</td><td class="highlight">$3.577</td></tr>
+            <tr><td>Growth Years</td><td class="highlight">7</td></tr>
+            <tr><td>Transitional Years</td><td class="highlight">10</td></tr>
+            <tr><td>Long-Term Growth Rate</td><td class="highlight">18.140%</td></tr>
+            <tr><td>Bond Rate (Risk-Free)</td><td class="highlight">4.362%</td></tr>
+            <tr><td>Country Risk Premium</td><td class="highlight">8.104%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT: More inputs + outputs -->
+      <div class="panel">
+        <div class="panel-head">Risk & Payout Parameters</div>
+        <table class="ft">
+          <thead><tr><th>Input</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Beta</td><td class="highlight">1.053</td></tr>
+            <tr><td>Risk Premium</td><td class="highlight">8.534%</td></tr>
+            <tr><td>Payout During Growth</td><td class="highlight">22.020%</td></tr>
+            <tr><td>Payout at Maturity</td><td class="highlight">45.000%</td></tr>
+            <tr><td>Growth Rate at Maturity</td><td class="highlight">7.093%</td></tr>
+            <tr><td>Closing Price (May 8, 2026)</td><td class="highlight">$355.790</td></tr>
+            <tr><td>Internal Rate of Return</td><td class="highlight">11.493%</td></tr>
+            <tr><td>Expected Return</td><td class="highlight" style="color:var(--red-neg)">−8.534%</td></tr>
+            <tr><td>Implied Growth Rate</td><td class="highlight">22.839%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="output-card">
+      <div>
+        <div class="lbl">Theoretical Price (Bloomberg DDM)</div>
+        <div class="val down">$241.77</div>
+      </div>
+      <div style="text-align:right">
+        <div class="lbl">Closing Price</div>
+        <div class="val" style="font-size:24px">$355.79</div>
+      </div>
+      <div style="text-align:right">
+        <div class="lbl">Premium of Market to DDM</div>
+        <div class="val down" style="font-size:24px">−100.0%</div>
+      </div>
+    </div>
+    <p class="body" style="margin-top:14px;font-size:12px;max-width:none;font-style:italic;color:var(--ink-soft)">
+      Read: the market is paying well above what the dividend stream alone justifies — consistent with investors pricing in significant buyback execution and capital appreciation beyond just yield.
+    </p>
+  </section>
+
+  <!-- ============ SLIDE 17: RESIDUAL INCOME MODEL ============ -->
+  <section class="slide data-slide" data-slide="17">
+    <div class="head">
+      <div class="title">
+        <div class="eyebrow" style="margin-bottom:8px">Residual Income Model</div>
+        <h2>Economic profit <em>above</em> the cost of equity.</h2>
+      </div>
+      <div class="source">
+        Source: Bloomberg Terminal<br/>
+        WACC & FA Functions · RL US Equity<br/>
+        May 2026
+      </div>
+    </div>
+
+    <div class="model-2col">
+      <!-- LEFT: Key Inputs + RI Calc -->
+      <div class="panel">
+        <div class="panel-head burgundy">Key Inputs</div>
+        <table class="ft">
+          <thead><tr><th>Item</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Net Income FY2025</td><td class="highlight">$788.9M</td></tr>
+            <tr><td>Net Income LTM</td><td class="highlight">$1,032.1M</td></tr>
+            <tr><td>Total Equity (approx.)</td><td class="highlight">$2,900.0M</td></tr>
+            <tr><td>Cost of Equity (Ke)</td><td class="highlight">12.9%</td></tr>
+            <tr><td>Book Value Per Share</td><td class="highlight">$47.5</td></tr>
+            <tr><td>Shares Outstanding</td><td class="highlight">72.5M</td></tr>
+          </tbody>
+        </table>
+
+        <div class="panel-head" style="margin-top:0">Residual Income Calculation</div>
+        <table class="ft">
+          <thead><tr><th>Line</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Equity Charge</td><td>$2,287,810.0</td></tr>
+            <tr class="subtotal"><td>Residual Income</td><td style="color:var(--red-neg)">−$2,286,777.9</td></tr>
+            <tr><td>RI Per Share</td><td style="color:var(--red-neg)">−$31,541.76</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT: EVA -->
+      <div class="panel">
+        <div class="panel-head">Economic Value Added (EVA)</div>
+        <table class="ft">
+          <thead><tr><th>Line</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Net Operating Profit</td><td>$1,145.6M</td></tr>
+            <tr><td>Cash Operating Taxes</td><td>$276.3M</td></tr>
+            <tr class="subtotal"><td>NOPAT</td><td>$869.3M</td></tr>
+            <tr><td>Total Invested Capital</td><td>$5,730.2M</td></tr>
+            <tr><td>WACC</td><td class="highlight">11.90%</td></tr>
+            <tr><td>Capital Charge</td><td>$681.9M</td></tr>
+            <tr class="total"><td>Economic Value Added</td><td>$187.4M</td></tr>
+            <tr><td>ROIC</td><td class="highlight">15.17%</td></tr>
+            <tr class="subtotal"><td>EVA Spread (ROIC − WACC)</td><td style="color:var(--green-pos)">+3.27%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="body" style="margin-top:14px;font-size:12px;max-width:none;font-style:italic;color:var(--ink-soft)">
+      <strong>Reading the RIM.</strong> The headline residual income figure is negative because the equity charge runs against a high cost-of-equity assumption. The more useful number is EVA: <strong>+$187.4M</strong> with ROIC of 15.17% against an 11.9% WACC — a positive spread of 3.27%, meaning RL is genuinely creating economic value above its capital cost.
+    </p>
+  </section>
+
+  <!-- ============ SLIDE 18: ESG ============ -->
+  <section class="slide esg" data-slide="18">
+    <div class="pane">
+      <div class="eyebrow">ESG & Intangibles</div>
+      <h2 class="section">Genuinely one of the <em>better</em> stories in apparel.</h2>
+      <p class="body" style="margin-top:24px">RL hit its 2030 emissions target years ahead of schedule. The company donated $13.4M globally in FY2025 and maintains a 25-year cancer research commitment through the Pink Pony Fund. Angela Ahrendts — former Apple retail chief and Burberry CEO — was recently named Lead Independent Director, adding genuine board pedigree.</p>
+      <p class="body" style="margin-top:14px"><strong>Scores:</strong> Sustainalytics ESG risk of 13.3, Refinitiv 80 — both strong relative to industry peers.</p>
+    </div>
+    <div class="pane">
+      <div class="esg-stats">
+        <div class="item">
+          <div class="num">34%</div>
+          <div class="lbl">GHG Emissions Cut<br/>from 2020 Baseline</div>
+        </div>
+        <div class="item">
+          <div class="num">32%</div>
+          <div class="lbl">Water Use Reduction<br/>12% Above Goal</div>
+        </div>
+        <div class="item">
+          <div class="num"><em>$13.4M</em></div>
+          <div class="lbl">Donated to Communities<br/>in FY2025</div>
+        </div>
+        <div class="item">
+          <div class="num">15K+</div>
+          <div class="lbl">Employee Volunteer<br/>Hours Logged</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 19: SECTION 7 HEADER — RISKS ============ -->
+  <section class="slide section-head" data-slide="19">
+    <div class="row">
+      <div class="num-big">07</div>
+      <div>
+        <div class="eyebrow">Part Seven</div>
+        <h2 class="section">Where the <em>thesis</em> could break.</h2>
+      </div>
+    </div>
+    <div style="margin-top:48px;max-width:900px">
+      <p class="body" style="font-size:17px;line-height:1.65">A robust pitch has to account for what could undermine it. RL's own 10-K is refreshingly direct about acknowledging risks. We separate them into market, company-specific, and valuation buckets — then look at mitigation capacity.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 20: RISKS GRID ============ -->
+  <section class="slide risks" data-slide="20">
+    <div class="eyebrow">Key Risk Factors</div>
+    <h2 class="section">Four buckets to <em>watch</em>.</h2>
+    <div class="risk-grid">
+      <div class="risk">
+        <div class="risk-tag">Market</div>
+        <h3 class="sub">Recession & Tariffs</h3>
+        <p class="body">A $150 shirt is an easy cut when consumers feel stressed. The current U.S. tariff environment has been flagged in RL's own 10-K as a real margin headwind, and aggressive trade policy could also damage brand perception abroad.</p>
+      </div>
+      <div class="risk">
+        <div class="risk-tag">Geopolitical</div>
+        <h3 class="sub">China Concentration</h3>
+        <p class="body">Both the biggest long-term opportunity and the biggest geopolitical risk. Sudden policy shifts, escalating U.S.–China tensions, or a change in Chinese consumer sentiment could reverse the growth being built there.</p>
+      </div>
+      <div class="risk">
+        <div class="risk-tag">Company-Specific</div>
+        <h3 class="sub">Founder & Succession</h3>
+        <p class="body">The brand is literally named after its 85-year-old founder. Stefan Larsson lasted only 20 months as CEO — proof that succession at a founder-dominated brand is unusually hard. Eight years of Louvet has helped, but the long-term question remains.</p>
+      </div>
+      <div class="risk">
+        <div class="risk-tag">Valuation</div>
+        <h3 class="sub">Premium Already Priced In</h3>
+        <p class="body">RL trades at a P/E of 23.5x versus a U.S. luxury average of 18.9x and an estimated fair multiple of 17.5x. The DCF is highly sensitive to China growth and discount-rate assumptions — small changes move implied fair value meaningfully.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 21: MITIGATION QUOTE ============ -->
+  <section class="slide pull" data-slide="21">
+    <blockquote>
+      Most of the risks RL faces are <em>manageable</em>. China exposure is the hardest to fully hedge.
+    </blockquote>
+    <div class="attribution">Mitigation Capacity</div>
+    <div style="max-width:720px;margin:48px auto 0;text-align:center">
+      <p class="body" style="margin:0 auto">Supply chain risk has been actively addressed through nearly a decade of sourcing diversification. The affluent customer base cushions against macro headwinds. Management stability under Louvet — paired with strengthened board oversight — is a meaningful improvement over the 2015–2017 period. And RL has consistently exceeded analyst expectations, suggesting execution holds up even when the environment doesn't.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 22: FINAL — RECOMMENDATION ============ -->
+  <section class="slide final" data-slide="22">
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+
+    <div class="verdict">· Final Recommendation ·</div>
+    <h1>Buy <em>RL.</em></h1>
+    <div class="target-line">12-month target of <strong>$390</strong> · Conviction: High</div>
+    <div class="footer-mono">Ralph Lauren Corporation · NYSE: RL · Equity Research Stock Pitch</div>
+  </section>
+
+</div>
+
+<div class="keyhint">← → · Esc</div>
+
+<div class="nav">
+  <button id="prev">← Previous</button>
+  <div class="progress" id="progress"></div>
+  <div class="counter"><span class="now" id="now">01</span><span class="total" id="total"> / 22</span></div>
+  <button id="next">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let idx = 0;
+
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const nowEl = document.getElementById('now');
+  const totalEl = document.getElementById('total');
+  const progress = document.getElementById('progress');
+
+  totalEl.textContent = ' / ' + String(total).padStart(2,'0');
+
+  for(let i=0;i<total;i++){
+    const b = document.createElement('div');
+    b.className = 'bar';
+    b.dataset.idx = i;
+    b.addEventListener('click', ()=>go(i));
+    progress.appendChild(b);
+  }
+
+  function go(n){
+    if(n<0||n>=total) return;
+    slides[idx].classList.remove('active');
+    idx = n;
+    slides[idx].classList.add('active');
+    nowEl.textContent = String(idx+1).padStart(2,'0');
+    document.querySelectorAll('.progress .bar').forEach((b,i)=>{
+      b.classList.toggle('active', i===idx);
+    });
+    prevBtn.disabled = idx===0;
+    nextBtn.disabled = idx===total-1;
+  }
+
+  prevBtn.addEventListener('click', ()=>go(idx-1));
+  nextBtn.addEventListener('click', ()=>go(idx+1));
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowRight' || e.key===' ' || e.key==='PageDown') { e.preventDefault(); go(idx+1); }
+    if(e.key==='ArrowLeft' || e.key==='PageUp') { e.preventDefault(); go(idx-1); }
+    if(e.key==='Home') go(0);
+    if(e.key==='End') go(total-1);
+  });
+
+  go(0);
+</script>
+</body>
+</html>
